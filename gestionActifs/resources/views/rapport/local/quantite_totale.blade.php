@@ -1,0 +1,78 @@
+<head>
+  <style>
+    .span {
+      color: red;
+      font-weight: bold;
+      padding: 5px 15px;
+      margin: 0px 5px;
+    }
+  </style>
+</head>
+
+@extends('rapport/local/start')
+
+@section('content3')
+    <div class="card-header py-3 d-flex align-items-center">
+        <h6 class="m-0 font-weight-bold text-primary">NOMBRE TOTAL DES LOCAUX : <span class="span">{{ $totalQte }}</span></h6>
+        <a href="" class="btn btn-success ml-auto" id="export-csv-button">
+    <i class="fas fa-file-csv"></i> CSV
+</a>
+    </div>
+    <div class="card-body">
+        @if ($locals->isEmpty())
+            <p>Aucun local trouvé.</p>
+        @else
+            <div class="table-responsive">
+                <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            
+                        <th>Libelle</th>
+                        <th>Type</th>
+                            <th>Description</th>
+                           
+                            
+                        </tr>
+                    </thead>
+                    
+                    <tbody>
+                        @foreach ($locals as $local)
+                            <tr>
+                                <td><a href="{{ route('local/details', [$local->id]) }}">{{ $local->libelle }}</a></td>
+                                <td>{{ $local->type }}</td>
+                              
+                                <td>{{ $local->description }}</td>
+                                
+                               
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </div>
+@endsection
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const exportCsvButton = document.getElementById('export-csv-button');
+        exportCsvButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            const table = document.getElementById('dataTable');
+            const headers = Array.from(table.querySelectorAll('thead th')).map(header => header.innerText);
+            const rows = Array.from(table.querySelectorAll('tbody tr'));
+            
+            const csvContent = [headers.join(',')].concat(rows.map(row => {
+                const columns = Array.from(row.querySelectorAll('td'));
+                return columns.map(column => column.innerText).join(',');
+            })).join('\n');
+            
+            const csvData = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csvContent);
+            const link = document.createElement('a');
+            link.setAttribute('href', csvData);
+            link.setAttribute('download', 'table.csv');
+            link.click();
+        });
+    });
+</script>
